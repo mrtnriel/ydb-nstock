@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>POS Terminal · Your Daily Bread</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../dashboard/css/styles.css">
+<link rel="stylesheet" href="../dashboard/css/components.css">
+<link rel="stylesheet" href="css/pos.css">
+</head>
+<body class="pos-body">
+  <!-- POS Login Overlay (shown if not authenticated) -->
+  <section id="pos-login-wrap" class="login" hidden>
+    <div class="lcard">
+      <h1>YDB POS</h1>
+      <p>Point-of-Sale Terminal<br><small>Your Daily Bread – The Grove</small></p>
+      <form id="pos-login-form" class="f" novalidate>
+        <div class="form-field">
+          <label for="pl-user">Cashier Username</label>
+          <input id="pl-user" class="input" value="cashier" required>
+        </div>
+        <div class="form-field">
+          <label for="pl-pass">Password</label>
+          <input id="pl-pass" class="input" type="password" value="cashier123" required>
+        </div>
+        <button type="submit" class="btn">Sign in to POS</button>
+        <p class="hint" style="text-align:center">Demo Cashier: <code>cashier</code> / <code>cashier123</code> or <code>owner</code> / <code>owner123</code></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- POS Main App -->
+  <div id="pos-app" hidden>
+    <header class="pos-header no-print">
+      <div class="pos-brand">
+        <div class="pos-logo">ydb</div>
+        <div>
+          <strong>Your Daily Bread – POS</strong>
+          <small id="pos-cashier-info">The Grove Branch</small>
+        </div>
+      </div>
+      <nav class="pos-nav" role="tablist" aria-label="POS views">
+        <button type="button" class="pos-tab active" data-view="checkout">Checkout</button>
+        <button type="button" class="pos-tab" data-view="history">Transactions</button>
+      </nav>
+      <div class="pos-header-actions">
+        <a href="../dashboard/pages/dashboard.html" class="btn btn-outline btn-sm" target="_blank" rel="noopener">NStock Admin ↗</a>
+        <button type="button" class="btn btn-outline btn-sm" id="pos-logout">Log out</button>
+      </div>
+    </header>
+
+    <!-- Checkout View -->
+    <main id="view-checkout" class="pos-workspace no-print">
+      <section class="pos-catalog">
+        <div class="pos-filters">
+          <input id="pos-search" type="search" class="input" placeholder="Search bread or pastry..." aria-label="Search products">
+          <div class="pos-cats" id="pos-cats"></div>
+        </div>
+        <div class="pos-grid" id="pos-grid"></div>
+      </section>
+
+      <aside class="pos-cart card" aria-label="Shopping cart">
+        <div class="card-head">
+          <h2>Current Order</h2>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-clear-cart">Clear</button>
+        </div>
+        <div class="cart-items" id="cart-items"></div>
+
+        <div class="cart-summary">
+          <div class="cart-row"><span>Subtotal</span><strong id="cart-sub">₱0.00</strong></div>
+          <div class="cart-row total"><span>Total</span><strong id="cart-total">₱0.00</strong></div>
+
+          <div class="pay-methods" role="group" aria-label="Payment method">
+            <button type="button" class="pay-btn active" data-pay="Cash">Cash</button>
+            <button type="button" class="pay-btn" data-pay="E-wallet">E-wallet</button>
+            <button type="button" class="pay-btn" data-pay="Card">Card</button>
+          </div>
+
+          <div id="cash-box" class="cash-box">
+            <label for="cash-received" style="font-size:12.5px;font-weight:600;color:var(--muted)">Cash Received (₱)</label>
+            <input id="cash-received" class="input" type="number" min="0" step="1" placeholder="0.00">
+            <div class="quick-cash">
+              <button type="button" class="btn btn-outline btn-sm" data-qc="exact">Exact</button>
+              <button type="button" class="btn btn-outline btn-sm" data-qc="100">₱100</button>
+              <button type="button" class="btn btn-outline btn-sm" data-qc="500">₱500</button>
+              <button type="button" class="btn btn-outline btn-sm" data-qc="1000">₱1000</button>
+            </div>
+            <div class="cart-row"><span>Change</span><strong id="cart-change" style="color:var(--green)">₱0.00</strong></div>
+          </div>
+
+          <button type="button" class="btn pos-pay-btn" id="btn-checkout" disabled>Complete Sale</button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Transaction History View -->
+    <main id="view-history" class="pos-history no-print" hidden>
+      <section class="card">
+        <div class="card-head">
+          <h2>POS &amp; Recent Transactions</h2>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-refresh-tx">Refresh</button>
+        </div>
+        <div id="pos-tx-table"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div id="receipt-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rec-title" style="max-width:420px">
+      <div class="modal-head no-print">
+        <h3 id="rec-title">Transaction Receipt</h3>
+        <button type="button" class="modal-close" id="rec-close" aria-label="Close receipt">&times;</button>
+      </div>
+      <div class="modal-body" id="receipt-body"></div>
+      <div class="modal-foot no-print">
+        <button type="button" class="btn btn-outline" id="rec-done">Done</button>
+        <button type="button" class="btn" id="rec-print">Print Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Void Modal -->
+  <div id="void-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="void-title" style="max-width:420px">
+      <div class="modal-head no-print">
+        <h3 id="void-title">Void Transaction</h3>
+        <button type="button" class="modal-close" id="void-close" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label for="void-reason">Reason for voiding (reverses deducted recipe stock)</label>
+          <input id="void-reason" class="input" type="text" placeholder="e.g., Customer cancelled order" value="Customer cancelled order">
+        </div>
+      </div>
+      <div class="modal-foot no-print">
+        <button type="button" class="btn btn-outline" id="void-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="void-confirm">Confirm Void</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="../dashboard/js/seed-data.js"></script>
+  <script src="../dashboard/js/mock-api.js"></script>
+  <script src="js/pos.js"></script>
+</body>
+</html>

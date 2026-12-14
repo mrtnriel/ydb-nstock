@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Replenishment · NStock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="replenishment" data-title="Replenishment" data-sub="Review AI-assisted restocking suggestions and record approval decisions">
+<main>
+  <div class="alert info">
+    <span>Decision-support only: approving a suggestion records your decision in NStock and does not place automatic supplier orders or process payments.</span>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Replenishment views">
+    <button type="button" role="tab" id="t0" aria-controls="p0">Restock Overview</button>
+    <button type="button" role="tab" id="t1" aria-controls="p1">AI Recommendations</button>
+    <button type="button" role="tab" id="t2" aria-controls="p2">AI Explanation</button>
+    <button type="button" role="tab" id="t3" aria-controls="p3">Restock Schedule</button>
+    <button type="button" role="tab" id="t4" aria-controls="p4">Approval &amp; Review</button>
+  </div>
+
+  <!-- A. Restock Overview -->
+  <div id="p0" role="tabpanel" aria-labelledby="t0">
+    <section class="kpis" id="rep-kpis"></section>
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head"><h2>Critical Stock &amp; Pending Recommendations</h2></div>
+        <ul class="list" id="rep-pending-list"></ul>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Recently Reviewed Recommendations</h2></div>
+        <ul class="list" id="rep-reviewed-list"></ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- B. AI Recommendations -->
+  <div id="p1" role="tabpanel" aria-labelledby="t1" hidden>
+    <section class="card">
+      <div class="card-head"><h2>AI Restock Recommendations <small>(Sample Prototype Output)</small></h2></div>
+      <div class="tools">
+        <input id="q-rep" type="search" placeholder="Search ingredient..." aria-label="Search recommendations">
+        <select id="f-rep-prio" aria-label="Filter by priority">
+          <option value="">All Priorities</option>
+          <option value="High">High Priority</option>
+          <option value="Medium">Medium Priority</option>
+        </select>
+      </div>
+      <div id="rep-table"></div>
+    </section>
+  </div>
+
+  <!-- C. AI Explanation -->
+  <div id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <div class="grid-2" id="rep-explain-cards" style="margin-top:0"></div>
+  </div>
+
+  <!-- D. Restock Schedule -->
+  <div id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+    <section class="card">
+      <div class="card-head"><h2>Upcoming Replenishment Timeline</h2></div>
+      <div id="rep-schedule"></div>
+    </section>
+  </div>
+
+  <!-- E. Approval and Review -->
+  <div id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+    <section class="card">
+      <div class="card-head"><h2>Review &amp; Approve Recommendations</h2></div>
+      <div id="rep-approval-table"></div>
+    </section>
+    <section class="card pad">
+      <div class="card-head"><h2>Approval History</h2></div>
+      <div id="rep-history-table"></div>
+    </section>
+  </div>
+</main>
+<script src="../js/seed-data.js"></script>
+<script src="../js/mock-api.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/navigation.js"></script>
+<script src="../js/replenishment.js"></script>
+</body>
+</html>

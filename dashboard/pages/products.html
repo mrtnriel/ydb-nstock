@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Products &amp; Recipes · NStock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="products" data-title="Products &amp; Recipes" data-sub="Manage bakery products, recipes, and ingredient mappings for forecasting">
+<main>
+  <div class="tabs" role="tablist" aria-label="Product and recipe views">
+    <button type="button" role="tab" id="t0" aria-controls="p0">Product List</button>
+    <button type="button" role="tab" id="t1" aria-controls="p1">Product Details</button>
+    <button type="button" role="tab" id="t2" aria-controls="p2">Recipe Management</button>
+    <button type="button" role="tab" id="t3" aria-controls="p3">Ingredient Mapping</button>
+  </div>
+
+  <!-- A. Product List -->
+  <div id="p0" role="tabpanel" aria-labelledby="t0">
+    <section class="card">
+      <div class="card-head">
+        <h2>Bakery Products</h2>
+        <button type="button" class="btn btn-sm" id="btn-add-prod">+ Add Product</button>
+      </div>
+      <div class="tools">
+        <input id="q-prod" type="search" placeholder="Search product or category..." aria-label="Search products">
+        <select id="f-prod-status" aria-label="Filter by product status">
+          <option value="">All Statuses</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+      <div id="prod-table"></div>
+    </section>
+  </div>
+
+  <!-- B. Product Details -->
+  <div id="p1" role="tabpanel" aria-labelledby="t1" hidden>
+    <div class="tools">
+      <label style="font-size:13px;font-weight:600;color:var(--muted)">Select Product:
+        <select id="pd-select" class="input"></select>
+      </label>
+    </div>
+    <div class="grid-2" style="margin-top:0" id="pd-content"></div>
+  </div>
+
+  <!-- C. Recipe Management -->
+  <div id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2>Recipes &amp; Production Yields</h2>
+        <button type="button" class="btn btn-sm" id="btn-add-recipe">+ Add Recipe</button>
+      </div>
+      <div id="recipe-table"></div>
+    </section>
+  </div>
+
+  <!-- D. Ingredient Mapping -->
+  <div id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+    <div class="grid-2" style="margin-top:0">
+      <section class="card">
+        <div class="card-head"><h2>Map Ingredient to Product Recipe</h2></div>
+        <form id="map-form" class="form-grid" novalidate>
+          <div class="form-field">
+            <label for="map-recipe">Recipe / Product</label>
+            <select id="map-recipe" class="input" required></select>
+          </div>
+          <div class="form-field">
+            <label for="map-ing">Ingredient</label>
+            <select id="map-ing" class="input" required></select>
+          </div>
+          <div class="form-field">
+            <label for="map-qty">Required Quantity (per batch)</label>
+            <input id="map-qty" class="input" type="number" min="0.01" step="0.01" required>
+          </div>
+          <div class="form-field">
+            <label for="map-unit">Unit</label>
+            <input id="map-unit" class="input" readonly>
+          </div>
+          <div class="form-field full form-actions">
+            <button type="submit" class="btn">Add / Update Mapping</button>
+          </div>
+        </form>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Current Recipe Ingredients</h2></div>
+        <div id="map-list"></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="../js/seed-data.js"></script>
+<script src="../js/mock-api.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/navigation.js"></script>
+<script src="../js/products.js"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sales Report · NStock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="sales-report" data-title="Sales Report" data-sub="Analyze historical sales performance and sample demand forecasts">
+<main>
+  <div class="tabs" role="tablist" aria-label="Sales report views">
+    <button type="button" role="tab" id="t0" aria-controls="p0">Sales Overview</button>
+    <button type="button" role="tab" id="t1" aria-controls="p1">Product Performance</button>
+    <button type="button" role="tab" id="t2" aria-controls="p2">Sales Trends</button>
+    <button type="button" role="tab" id="t3" aria-controls="p3">Product Forecast</button>
+    <button type="button" role="tab" id="t4" aria-controls="p4">Forecast Explanation</button>
+  </div>
+
+  <!-- A. Sales Overview -->
+  <div id="p0" role="tabpanel" aria-labelledby="t0">
+    <div class="tools">
+      <select id="range" aria-label="Date range">
+        <option value="7">Last 7 Days (Dec 8 – Dec 14)</option>
+        <option value="3">Last 3 Days (Dec 12 – Dec 14)</option>
+      </select>
+      <input id="q-overview" type="search" placeholder="Search daily summary or products" aria-label="Search">
+    </div>
+    <section class="kpis" id="sales-kpis" style="margin-bottom:18px"></section>
+    <div class="row" style="margin-top:0">
+      <section class="card">
+        <div class="card-head"><h2>Daily &amp; Weekly Sales Chart</h2></div>
+        <div class="plot bg" id="bar"></div>
+      </section>
+      <section class="card stats" id="stats"></section>
+    </div>
+  </div>
+
+  <!-- B. Product Performance -->
+  <div id="p1" role="tabpanel" aria-labelledby="t1" hidden>
+    <section class="card">
+      <div class="card-head"><h2>Product Performance</h2></div>
+      <div class="tools">
+        <input id="q1" type="search" placeholder="Search product name..." aria-label="Search products">
+        <select id="cat-filter" aria-label="Filter by category">
+          <option value="">All Categories</option>
+        </select>
+        <select id="trend-filter" aria-label="Filter by trend">
+          <option value="">All Trends</option>
+          <option value="inc">Increasing</option>
+          <option value="stable">Stable</option>
+          <option value="dec">Decreasing</option>
+        </select>
+      </div>
+      <div id="perf"></div>
+    </section>
+  </div>
+
+  <!-- C. Sales Trends -->
+  <div id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <div class="tools">
+      <select id="trend-period" aria-label="Trend period">
+        <option value="daily">Daily Sales (Last 7 Days)</option>
+        <option value="weekly">Weekly Sales (Last 4 Weeks)</option>
+        <option value="monthly">Monthly Sales (Q4 2026)</option>
+      </select>
+    </div>
+    <section class="card">
+      <div class="card-head"><h2 id="trend-title">Daily Sales Trend</h2></div>
+      <div class="plot bg" id="trend-chart"></div>
+    </section>
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head"><h2>Best-Selling Products</h2></div>
+        <ul class="list" id="best-products"></ul>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Slow-Moving Products</h2></div>
+        <ul class="list" id="slow-products"></ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- D. Product Forecast -->
+  <div id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2>Product Demand Forecast <small>(Tomorrow · Dec 13)</small></h2>
+      </div>
+      <div class="alert info">
+        <span>Sample AI forecast output for prototype demonstration — no live forecasting model is connected.</span>
+      </div>
+      <div class="tools">
+        <input id="q3" type="search" placeholder="Search forecasted products..." aria-label="Search products">
+        <div class="tools-right">
+          <button type="button" class="btn" id="btn-gen-fc">Generate Local Forecast</button>
+        </div>
+      </div>
+      <div id="pf"></div>
+    </section>
+  </div>
+
+  <!-- E. Forecast Explanation -->
+  <div id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+    <section class="card">
+      <div class="card-head"><h2>Forecast Explanation &amp; Demand Drivers</h2></div>
+      <div class="alert warn">
+        <span>Illustrative explanations based on bakery business rules and historical patterns — not generated by a live AI backend.</span>
+      </div>
+      <div class="grid-2" id="why-cards" style="margin-top:0"></div>
+    </section>
+  </div>
+</main>
+<script src="../js/seed-data.js"></script>
+<script src="../js/mock-api.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/navigation.js"></script>
+<script src="../js/sales.js"></script>
+</body>
+</html>

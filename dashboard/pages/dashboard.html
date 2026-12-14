@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dashboard · NStock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="dashboard" data-title="Dashboard" data-sub="Centralized overview of Your Daily Bread – The Grove operations">
+<main>
+  <section class="kpis" id="kpis" aria-label="Operational summary metrics"></section>
+
+  <div class="row">
+    <div class="stack">
+      <section class="card">
+        <div class="card-head">
+          <h2>Sales Analytics <small>(Last 7 Days)</small></h2>
+          <a class="card-link" href="sales-report.html">Open Sales Report →</a>
+        </div>
+        <div class="plot bg" id="trend"></div>
+        <div class="grid-2" id="sales-highlights" style="margin-top:14px"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Inventory Overview</h2>
+          <a class="card-link" href="inventory.html">Manage Inventory →</a>
+        </div>
+        <div id="inv-summary"></div>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="card fc">
+        <div class="card-head">
+          <h2>AI Insights <small>(Tomorrow)</small></h2>
+          <a class="card-link" href="replenishment.html">Replenishment →</a>
+        </div>
+        <div class="alert info" style="margin-bottom:10px">
+          <span>Prototype forecast for decision support — no live AI model is connected.</span>
+        </div>
+        <ul class="list" id="fc"></ul>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--soft)">
+          <strong style="font-size:13px;color:var(--muted)">Key Demand Factors &amp; Restock Actions</strong>
+          <ul class="recs" id="recs" style="margin-top:6px"></ul>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-head">
+        <h2>Notifications &amp; Pending Approvals</h2>
+        <a class="card-link" href="notifications.html">All Notifications →</a>
+      </div>
+      <div class="notif-list" id="dash-alerts"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Recent Activities &amp; Updates</h2>
+        <a class="card-link" href="settings.html#p5">Activity Logs →</a>
+      </div>
+      <ul class="list" id="dash-logs"></ul>
+    </section>
+  </div>
+</main>
+<script src="../js/seed-data.js"></script>
+<script src="../js/mock-api.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/navigation.js"></script>
+<script src="../js/dashboard.js"></script>
+</body>
+</html>

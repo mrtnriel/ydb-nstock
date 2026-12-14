@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Inventory · NStock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="inventory" data-title="Inventory" data-sub="Manage and monitor bakery ingredient stocks, deliveries, and adjustments">
+<main>
+  <div class="tabs" role="tablist" aria-label="Inventory management views">
+    <button type="button" role="tab" id="t0" aria-controls="p0">Inventory Overview</button>
+    <button type="button" role="tab" id="t1" aria-controls="p1">Stock List</button>
+    <button type="button" role="tab" id="t2" aria-controls="p2">Stock Movements</button>
+    <button type="button" role="tab" id="t3" aria-controls="p3">Deliveries</button>
+    <button type="button" role="tab" id="t4" aria-controls="p4">Stock Adjustments</button>
+  </div>
+
+  <!-- A. Inventory Overview -->
+  <div id="p0" role="tabpanel" aria-labelledby="t0">
+    <section class="kpis" id="inv-kpis"></section>
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head"><h2>Ingredient Stock Distribution</h2></div>
+        <div id="inv-dist" style="display:grid;gap:12px"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Inventory Status Summary</h2></div>
+        <div id="inv-status-summary"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- B. Stock List -->
+  <div id="p1" role="tabpanel" aria-labelledby="t1" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2>Stock List</h2>
+        <button type="button" class="btn btn-sm" id="btn-add-ing">+ Add Ingredient</button>
+      </div>
+      <div class="tools">
+        <input id="q-ing" type="search" placeholder="Search ingredient or supplier..." aria-label="Search ingredients">
+        <select id="f-ing-status" aria-label="Filter by stock status">
+          <option value="">All Stock Statuses</option>
+          <option value="low">Low Stock</option>
+          <option value="normal">Normal</option>
+          <option value="high">High Stock</option>
+        </select>
+      </div>
+      <div id="ing-table"></div>
+    </section>
+  </div>
+
+  <!-- C. Stock Movements -->
+  <div id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2>Stock Movements</h2>
+        <button type="button" class="btn btn-sm" id="btn-add-mov">+ Record Movement</button>
+      </div>
+      <div class="tools">
+        <input id="q-mov" type="search" placeholder="Search movements..." aria-label="Search movements">
+        <select id="f-mov-type" aria-label="Filter movement type">
+          <option value="">All Types</option>
+          <option value="Stock In">Stock In</option>
+          <option value="Stock Out">Stock Out</option>
+          <option value="Adjustment">Adjustment</option>
+        </select>
+      </div>
+      <div id="mov-table"></div>
+    </section>
+  </div>
+
+  <!-- D. Deliveries -->
+  <div id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+    <div class="grid-2" style="margin-top:0">
+      <section class="card">
+        <div class="card-head"><h2>Record Incoming Delivery</h2></div>
+        <form id="delivery-form" class="form-grid" novalidate>
+          <div class="form-field">
+            <label for="del-ing">Ingredient Received</label>
+            <select id="del-ing" class="input" required></select>
+          </div>
+          <div class="form-field">
+            <label for="del-qty">Delivered Quantity</label>
+            <input id="del-qty" class="input" type="number" min="0.1" step="0.1" placeholder="e.g., 25" required>
+          </div>
+          <div class="form-field">
+            <label for="del-sup">Supplier Information</label>
+            <input id="del-sup" class="input" type="text" placeholder="Supplier name" required>
+          </div>
+          <div class="form-field">
+            <label for="del-date">Delivery Date</label>
+            <input id="del-date" class="input" type="date" required>
+          </div>
+          <div class="form-field">
+            <label for="del-status">Delivery Status</label>
+            <select id="del-status" class="input">
+              <option value="Received">Received (Add to Stock)</option>
+              <option value="Scheduled">Scheduled (Incoming)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="del-notes">Notes</label>
+            <input id="del-notes" class="input" type="text" placeholder="Optional delivery notes">
+          </div>
+          <div class="form-field full form-actions">
+            <button type="submit" class="btn">Save Delivery Record</button>
+          </div>
+        </form>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Delivery History</h2></div>
+        <div id="del-table"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- E. Stock Adjustments -->
+  <div id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+    <div class="grid-2" style="margin-top:0">
+      <section class="card">
+        <div class="card-head"><h2>Update Physical Stock Count</h2></div>
+        <form id="adj-form" class="form-grid" novalidate>
+          <div class="form-field">
+            <label for="adj-ing">Ingredient</label>
+            <select id="adj-ing" class="input" required></select>
+          </div>
+          <div class="form-field">
+            <label for="adj-prev">Previous Quantity</label>
+            <input id="adj-prev" class="input" type="text" readonly>
+          </div>
+          <div class="form-field">
+            <label for="adj-new">New Physical Quantity</label>
+            <input id="adj-new" class="input" type="number" min="0" step="0.1" required>
+          </div>
+          <div class="form-field">
+            <label for="adj-reason">Adjustment Reason</label>
+            <select id="adj-reason" class="input" required>
+              <option value="Physical count variance">Physical count variance</option>
+              <option value="Spoilage / damaged stock">Spoilage / damaged stock</option>
+              <option value="Unrecorded kitchen usage">Unrecorded kitchen usage</option>
+              <option value="Found uncounted stock">Found uncounted stock</option>
+            </select>
+          </div>
+          <div class="form-field full form-actions">
+            <button type="submit" class="btn">Apply Stock Adjustment</button>
+          </div>
+        </form>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Adjustment History</h2></div>
+        <div id="adj-table"></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="../js/seed-data.js"></script>
+<script src="../js/mock-api.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/navigation.js"></script>
+<script src="../js/inventory.js"></script>
+</body>
+</html>

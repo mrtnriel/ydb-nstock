@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Waste Monitoring · NStock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="waste-monitoring" data-title="Waste Monitoring" data-sub="Track unsold leftovers separately from discarded waste to reduce spoilage">
+<main>
+  <div class="tabs" role="tablist" aria-label="Waste monitoring views">
+    <button type="button" role="tab" id="t0" aria-controls="p0">Waste Overview</button>
+    <button type="button" role="tab" id="t1" aria-controls="p1">Record Leftovers</button>
+    <button type="button" role="tab" id="t2" aria-controls="p2">Waste Records</button>
+    <button type="button" role="tab" id="t3" aria-controls="p3">Waste Analytics</button>
+  </div>
+
+  <!-- A. Waste Overview -->
+  <div id="p0" role="tabpanel" aria-labelledby="t0">
+    <section class="kpis" id="waste-kpis"></section>
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head"><h2>Recent Waste Records</h2></div>
+        <ul class="list" id="waste-recent"></ul>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Unsold Leftover Summary</h2></div>
+        <ul class="list" id="leftover-recent"></ul>
+        <p class="note">Leftovers are tracked separately from discarded waste until confirmed spoiled or unsellable.</p>
+      </section>
+    </div>
+  </div>
+
+  <!-- B. Record Leftovers -->
+  <div id="p1" role="tabpanel" aria-labelledby="t1" hidden>
+    <div class="grid-2" style="margin-top:0">
+      <section class="card">
+        <div class="card-head"><h2>Log Daily Leftovers</h2></div>
+        <form id="leftover-form" class="form-grid" novalidate>
+          <div class="form-field">
+            <label for="lo-prod">Product Name</label>
+            <select id="lo-prod" class="input" required></select>
+          </div>
+          <div class="form-field">
+            <label for="lo-date">Recording Date</label>
+            <input id="lo-date" class="input" type="date" required>
+          </div>
+          <div class="form-field">
+            <label for="lo-prod-qty">Quantity Produced</label>
+            <input id="lo-prod-qty" class="input" type="number" min="1" required>
+          </div>
+          <div class="form-field">
+            <label for="lo-sold-qty">Quantity Sold</label>
+            <input id="lo-sold-qty" class="input" type="number" min="0" required>
+          </div>
+          <div class="form-field">
+            <label for="lo-rem-qty">Remaining Leftover Quantity</label>
+            <input id="lo-rem-qty" class="input" type="number" readonly>
+          </div>
+          <div class="form-field">
+            <label for="lo-by">Recorded By</label>
+            <input id="lo-by" class="input" type="text" required>
+          </div>
+          <div class="form-field full form-actions">
+            <button type="submit" class="btn">Save Leftover Record</button>
+          </div>
+        </form>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Leftover History</h2></div>
+        <div id="lo-table"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- C. Waste Records -->
+  <div id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <div class="grid-2" style="margin-top:0">
+      <section class="card">
+        <div class="card-head"><h2>Record Discarded Waste</h2></div>
+        <form id="waste-form" class="form-grid" novalidate>
+          <div class="form-field">
+            <label for="w-prod">Product Name</label>
+            <select id="w-prod" class="input" required></select>
+          </div>
+          <div class="form-field">
+            <label for="w-qty">Quantity Wasted</label>
+            <input id="w-qty" class="input" type="number" min="1" required>
+          </div>
+          <div class="form-field">
+            <label for="w-date">Date Recorded</label>
+            <input id="w-date" class="input" type="date" required>
+          </div>
+          <div class="form-field">
+            <label for="w-reason">Reason for Waste</label>
+            <select id="w-reason" class="input" required>
+              <option value="Expired / End of shelf life">Expired / End of shelf life</option>
+              <option value="Stale / Unsold">Stale / Unsold</option>
+              <option value="Damaged / Burnt">Damaged / Burnt</option>
+              <option value="Contaminated / Quality issue">Contaminated / Quality issue</option>
+            </select>
+          </div>
+          <div class="form-field full">
+            <label for="w-remarks">Remarks</label>
+            <textarea id="w-remarks" class="input" placeholder="Additional context..."></textarea>
+          </div>
+          <div class="form-field full form-actions">
+            <button type="submit" class="btn">Record Waste</button>
+          </div>
+        </form>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Waste Log</h2></div>
+        <div id="waste-table"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- D. Waste Analytics -->
+  <div id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+    <div class="grid-2" style="margin-top:0">
+      <section class="card">
+        <div class="card-head"><h2>Daily &amp; Weekly Waste Trend</h2></div>
+        <div class="plot bg" id="waste-chart"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Frequently Wasted Products</h2></div>
+        <ul class="list" id="waste-top-products"></ul>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="../js/seed-data.js"></script>
+<script src="../js/mock-api.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/navigation.js"></script>
+<script src="../js/waste.js"></script>
+</body>
+</html>

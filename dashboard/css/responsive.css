@@ -1,0 +1,174 @@
+/* iPad Landscape & Small Laptops (1024px - 1180px) */
+@media (max-width: 1180px) {
+  :root {
+    --sb: 232px;
+  }
+  .main {
+    padding: 20px 18px 36px;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fc .list {
+    max-height: none;
+  }
+}
+
+/* iPad Portrait (768px - 834px) & Tablets */
+@media (max-width: 960px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    transform: translateX(-100%);
+    transition: transform .2s ease;
+    width: min(290px, 84vw);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .scrim.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, .45);
+    z-index: 30;
+  }
+  .menu-btn {
+    display: grid;
+  }
+  .main {
+    padding: 18px 16px 32px;
+  }
+  .grid-2, .pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile Phones (320px - 640px) */
+@media (max-width: 640px) {
+  body {
+    font-size: 14px;
+  }
+  .main {
+    padding: 14px 12px 28px;
+  }
+  .top {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .top .t {
+    flex-basis: 100%;
+    order: 5;
+  }
+  .top-actions {
+    margin-left: auto;
+  }
+  .pill {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi {
+    min-height: 92px;
+    padding: 12px;
+  }
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
+  .card {
+    padding: 14px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tools input[type="search"], .tools select, .tools .btn {
+    width: 100%;
+    max-width: none;
+  }
+  .tools-right {
+    margin-left: 0;
+    width: 100%;
+  }
+  .dlrow .btn {
+    width: 100%;
+  }
+  .lcard {
+    padding: 32px 20px;
+  }
+  .lcard h1 {
+    font-size: 38px;
+  }
+  /* Mobile card-table view for tables with .mobile-cards */
+  .mobile-cards table,
+  .mobile-cards thead,
+  .mobile-cards tbody,
+  .mobile-cards tr,
+  .mobile-cards td {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+  .mobile-cards thead {
+    display: none;
+  }
+  .mobile-cards .tw {
+    border: 0;
+  }
+  .mobile-cards tbody {
+    display: grid;
+    gap: 10px;
+  }
+  .mobile-cards tr {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 10px 12px;
+    background: var(--surface);
+  }
+  .mobile-cards td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--soft);
+    text-align: right;
+  }
+  .mobile-cards td:last-child {
+    border-bottom: 0;
+  }
+  .mobile-cards td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 12.5px;
+    text-align: left;
+  }
+  .mobile-cards .actions-cell {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 375px) {
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

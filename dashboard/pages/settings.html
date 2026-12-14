@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Settings · NStock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="settings" data-title="Settings" data-sub="Manage profile, users, roles, preferences, data imports, and activity logs">
+<main>
+  <div class="tabs" role="tablist" aria-label="Settings sections">
+    <button type="button" role="tab" id="t0" aria-controls="p0">My Profile</button>
+    <button type="button" role="tab" id="t1" aria-controls="p1">User Management</button>
+    <button type="button" role="tab" id="t2" aria-controls="p2">Roles &amp; Permissions</button>
+    <button type="button" role="tab" id="t3" aria-controls="p3">System Preferences</button>
+    <button type="button" role="tab" id="t4" aria-controls="p4">Data Management</button>
+    <button type="button" role="tab" id="t5" aria-controls="p5">Activity Logs</button>
+  </div>
+
+  <!-- A. My Profile -->
+  <div id="p0" role="tabpanel" aria-labelledby="t0">
+    <div class="grid-2" style="margin-top:0">
+      <section class="card">
+        <div class="card-head"><h2>Profile Information</h2></div>
+        <form id="profile-form" class="form-grid" novalidate>
+          <div class="form-field full">
+            <label for="prof-name">Full Name</label>
+            <input id="prof-name" class="input" type="text" required>
+          </div>
+          <div class="form-field full">
+            <label for="prof-email">Email Address</label>
+            <input id="prof-email" class="input" type="email" required>
+          </div>
+          <div class="form-field full">
+            <label for="prof-role">Current Role</label>
+            <input id="prof-role" class="input" type="text" readonly>
+          </div>
+          <div class="form-field full form-actions">
+            <button type="submit" class="btn">Save Profile</button>
+          </div>
+        </form>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Change Password <small>(Prototype)</small></h2></div>
+        <form id="pass-form" class="form-grid" novalidate>
+          <div class="form-field full">
+            <label for="pw-cur">Current Password</label>
+            <input id="pw-cur" class="input" type="password" required>
+          </div>
+          <div class="form-field">
+            <label for="pw-new">New Password</label>
+            <input id="pw-new" class="input" type="password" minlength="6" required>
+          </div>
+          <div class="form-field">
+            <label for="pw-conf">Confirm New Password</label>
+            <input id="pw-conf" class="input" type="password" minlength="6" required>
+          </div>
+          <div class="form-field full form-actions">
+            <button type="submit" class="btn btn-outline">Update Password</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <!-- B. User Management -->
+  <div id="p1" role="tabpanel" aria-labelledby="t1" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2>User Accounts</h2>
+        <button type="button" class="btn btn-sm" id="btn-add-user">+ Add User</button>
+      </div>
+      <div id="user-table"></div>
+    </section>
+  </div>
+
+  <!-- C. Roles and Permissions -->
+  <div id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <section class="card">
+      <div class="card-head"><h2>Prototype Role Switcher &amp; Permissions Matrix</h2></div>
+      <div class="tools">
+        <label style="font-size:13px;font-weight:600;color:var(--muted)">Active Prototype Role:
+          <select id="role-switcher" class="input">
+            <option value="Owner / Administrator">Owner / Administrator</option>
+            <option value="Branch Manager">Branch Manager</option>
+            <option value="Authorized Staff">Authorized Staff</option>
+          </select>
+        </label>
+      </div>
+      <div id="roles-matrix"></div>
+    </section>
+  </div>
+
+  <!-- D. System Preferences -->
+  <div id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+    <section class="card">
+      <div class="card-head"><h2>Application Preferences</h2></div>
+      <form id="pref-form" class="form-grid" novalidate>
+        <div class="form-field">
+          <label for="pref-datefmt">Date Display Format</label>
+          <select id="pref-datefmt" class="input">
+            <option value="MM / DD / YYYY">MM / DD / YYYY</option>
+            <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="pref-lowstock">Low-Stock Alert Notifications</label>
+          <select id="pref-lowstock" class="input">
+            <option value="true">Enabled</option>
+            <option value="false">Muted</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="pref-forecast">Forecast Update Notifications</label>
+          <select id="pref-forecast" class="input">
+            <option value="true">Enabled</option>
+            <option value="false">Muted</option>
+          </select>
+        </div>
+        <div class="form-field full form-actions">
+          <button type="button" class="btn btn-danger" id="btn-reset-demo">Reset Prototype Data</button>
+          <button type="submit" class="btn">Save Preferences</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- E. Data Management -->
+  <div id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+    <div class="grid-2" style="margin-top:0">
+      <section class="card">
+        <div class="card-head"><h2>Import Historical Sales / POS Report</h2></div>
+        <form id="import-form" class="form-grid" novalidate>
+          <div class="form-field">
+            <label for="imp-type">Import Type</label>
+            <select id="imp-type" class="input">
+              <option value="Historical Sales">Historical Sales Data</option>
+              <option value="POS Report">Daily POS Report</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="imp-file">Select CSV File</label>
+            <input id="imp-file" class="input" type="file" accept=".csv,text/csv" style="padding-top:8px" required>
+          </div>
+          <div class="form-field full form-actions">
+            <button type="button" class="btn btn-outline" id="btn-export-backup">Export Local Backup (CSV)</button>
+            <button type="submit" class="btn">Validate &amp; Import</button>
+          </div>
+        </form>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Data Import History</h2></div>
+        <div id="import-table"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- F. Activity Logs -->
+  <div id="p5" role="tabpanel" aria-labelledby="t5" hidden>
+    <section class="card">
+      <div class="card-head"><h2>System Activity Logs</h2></div>
+      <div class="tools">
+        <input id="q-logs" type="search" placeholder="Search activity logs..." aria-label="Search activity logs">
+      </div>
+      <div id="logs-table"></div>
+    </section>
+  </div>
+</main>
+<script src="../js/seed-data.js"></script>
+<script src="../js/mock-api.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/navigation.js"></script>
+<script src="../js/settings.js"></script>
+</body>
+</html>

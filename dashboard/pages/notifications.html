@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Notifications · NStock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="notifications" data-title="Notifications" data-sub="Low-stock alerts, projected shortages, replenishment reminders, and system updates">
+<main>
+  <div class="tools">
+    <select id="f-notif-cat" aria-label="Filter by notification category">
+      <option value="">All Categories</option>
+      <option value="Low-Stock Alerts">Low-Stock Alerts</option>
+      <option value="Projected Shortages">Projected Shortages</option>
+      <option value="Upcoming Replenishments">Upcoming Replenishments</option>
+      <option value="Forecast Updates">Forecast Updates</option>
+      <option value="Data Import Issues">Data Import Issues</option>
+    </select>
+    <div class="tools-right">
+      <button type="button" class="btn btn-outline" id="btn-mark-all">Mark All as Read</button>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Notification views">
+    <button type="button" role="tab" id="t0" aria-controls="p0">All Notifications</button>
+    <button type="button" role="tab" id="t1" aria-controls="p1">Unread Notifications</button>
+    <button type="button" role="tab" id="t2" aria-controls="p2">Notification History</button>
+  </div>
+
+  <div id="p0" role="tabpanel" aria-labelledby="t0">
+    <section class="card"><div class="notif-list" id="notif-all"></div></section>
+  </div>
+  <div id="p1" role="tabpanel" aria-labelledby="t1" hidden>
+    <section class="card"><div class="notif-list" id="notif-unread"></div></section>
+  </div>
+  <div id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <section class="card"><div id="notif-history"></div></section>
+  </div>
+</main>
+<script src="../js/seed-data.js"></script>
+<script src="../js/mock-api.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/navigation.js"></script>
+<script src="../js/notifications.js"></script>
+</body>
+</html>
