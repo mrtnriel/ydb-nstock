@@ -24,10 +24,14 @@
   <!-- A. Sales Overview -->
   <div id="p0" role="tabpanel" aria-labelledby="t0">
     <div class="tools">
-      <select id="range" aria-label="Date range">
-        <option value="7">Last 7 Days (Dec 8 – Dec 14)</option>
-        <option value="3">Last 3 Days (Dec 12 – Dec 14)</option>
-      </select>
+      <div class="drp-wrap" id="sr-drp">
+        <button type="button" class="drp-trigger" id="sr-drp-btn" aria-haspopup="dialog" aria-expanded="false">
+          <span id="sr-drp-icon"></span>
+          <span id="sr-drp-label">Select Date Range</span>
+          <svg class="drp-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="drp-popover" id="sr-drp-pop" role="dialog" aria-label="Choose date range" hidden></div>
+      </div>
       <input id="q-overview" type="search" placeholder="Search daily summary or products" aria-label="Search">
     </div>
     <section class="kpis" id="sales-kpis" style="margin-bottom:18px"></section>

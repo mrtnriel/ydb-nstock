@@ -1,10 +1,12 @@
 (() => {
-  const { $, esc, num, dataTable, tabs, modal, api, ensureAuth, toast } = window.NS;
+  const { $, $$, esc, num, dataTable, tabs, modal, api, ensureAuth, toast, validateForm } = window.NS;
   tabs($('.tabs'));
 
   let cache = { items: [], movements: [], deliveries: [], adjustments: [] };
+  let adjDirty = false;
 
-  async function loadAll() {
+  async function loadAll(opts = {}) {
+    const isSync = !!opts.isSync;
     const user = await ensureAuth();
     if (!user) return;
     cache = await api('/api/inventory');
@@ -13,7 +15,7 @@
     renderMovements();
     renderDeliveries();
     renderAdjustments();
-    populateSelects();
+    populateSelects(isSync);
   }
 
   function renderOverview() {
@@ -72,6 +74,7 @@
     });
     $('#mi-cancel').onclick = modal.close;
     $('#mi-save').onclick = async () => {
+      if (!validateForm($('.modal-body'))) return;
       try {
         const payload = {
           name: $('#mi-name').value.trim(),
@@ -107,6 +110,7 @@
     });
     $('#mq-cancel').onclick = modal.close;
     $('#mq-save').onclick = async () => {
+      if (!validateForm($('.modal-body'))) return;
       try {
         await api('/api/inventory/movements', {
           method: 'POST',
@@ -114,7 +118,7 @@
             ingredient_id: item.id,
             type: $('#mq-type').value,
             qty: Number($('#mq-qty').value),
-            reason: $('#mq-reason').value.trim() || 'Manual stock update'
+            reason: $('#mq-reason').value.trim()
           }
         });
         modal.close();
@@ -233,6 +237,7 @@
     });
     $('#mm-cancel').onclick = modal.close;
     $('#mm-save').onclick = async () => {
+      if (!validateForm($('.modal-body'))) return;
       try {
         await api('/api/inventory/movements', {
           method: 'POST',
@@ -268,35 +273,54 @@
       cache.deliveries
     );
 
-    $('#del-table').onclick = async e => {
+    $('#del-table').onclick = e => {
       const btn = e.target.closest('button[data-rec]');
       if (!btn) return;
-      try {
-        await api(`/api/inventory/deliveries/${btn.dataset.rec}/receive`, { method: 'POST' });
-        toast('Delivery marked received and stock updated');
-        await loadAll();
-      } catch (err) { toast(err.message); }
+      const del = cache.deliveries.find(d => d.id === Number(btn.dataset.rec));
+      modal.confirm({
+        title: 'Confirm Delivery Received',
+        message: del
+          ? `Mark delivery of ${num(del.qty)} ${esc(del.unit)} ${esc(del.ingredient)} from ${esc(del.supplier)} as Received and add it to stock?`
+          : 'Mark this delivery as Received and update stock?',
+        confirmText: 'Mark Received',
+        onConfirm: async () => {
+          try {
+            await api(`/api/inventory/deliveries/${btn.dataset.rec}/receive`, { method: 'POST' });
+            toast('Delivery marked received and stock updated');
+            await loadAll();
+          } catch (err) { toast(err.message); }
+        }
+      });
     };
   }
 
-  $('#delivery-form').onsubmit = async e => {
+  $('#delivery-form').onsubmit = e => {
     e.preventDefault();
-    try {
-      await api('/api/inventory/deliveries', {
-        method: 'POST',
-        body: {
-          ingredient_id: Number($('#del-ing').value),
-          qty: Number($('#del-qty').value),
-          supplier: $('#del-sup').value.trim(),
-          date: $('#del-date').value,
-          status: $('#del-status').value,
-          notes: $('#del-notes').value.trim()
-        }
-      });
-      e.target.reset();
-      toast('Delivery record saved');
-      await loadAll();
-    } catch (err) { toast(err.message); }
+    if (!validateForm(e.target)) return;
+    const ingId = Number($('#del-ing').value);
+    const ing = cache.items.find(i => i.id === ingId);
+    const qty = Number($('#del-qty').value);
+    const supplier = $('#del-sup').value.trim();
+    const date = $('#del-date').value;
+    const status = $('#del-status').value;
+    const notes = $('#del-notes').value.trim();
+
+    modal.confirm({
+      title: 'Confirm Delivery Record',
+      message: `Save ${status} delivery of ${num(qty)} ${esc(ing?.unit || '')} ${esc(ing?.name || 'ingredient')} from "${supplier}" on ${date}?`,
+      confirmText: 'Save Delivery',
+      onConfirm: async () => {
+        try {
+          await api('/api/inventory/deliveries', {
+            method: 'POST',
+            body: { ingredient_id: ingId, qty, supplier, date, status, notes }
+          });
+          e.target.reset();
+          toast('Delivery record saved');
+          await loadAll();
+        } catch (err) { toast(err.message); }
+      }
+    });
   };
 
   function renderAdjustments() {
@@ -314,36 +338,307 @@
     );
   }
 
-  function populateSelects() {
+  function populateSelects(isSync = false) {
+    const delSel = $('#del-ing');
+    const adjSel = $('#adj-ing');
+    const prevDel = delSel.value;
+    const prevAdj = adjSel.value;
+
     const opts = cache.items.map(i => `<option value="${i.id}">${esc(i.name)} (${esc(i.unit)})</option>`).join('');
-    $('#del-ing').innerHTML = opts;
-    $('#adj-ing').innerHTML = opts;
+    delSel.innerHTML = opts;
+    adjSel.innerHTML = opts;
+
+    if (prevDel && cache.items.some(i => String(i.id) === prevDel)) delSel.value = prevDel;
+    if (prevAdj && cache.items.some(i => String(i.id) === prevAdj)) adjSel.value = prevAdj;
     if (!$('#del-date').value) $('#del-date').value = '2026-12-13';
-    const syncPrev = () => {
-      const item = cache.items.find(i => i.id === Number($('#adj-ing').value));
+
+    const syncPrev = (forceNew = false) => {
+      const item = cache.items.find(i => i.id === Number(adjSel.value));
       $('#adj-prev').value = item ? `${item.qty} ${item.unit}` : '';
-      if (item) $('#adj-new').value = item.qty;
+      if (item && (forceNew || (!isSync && !adjDirty))) {
+        $('#adj-new').value = item.qty;
+      }
     };
-    $('#adj-ing').onchange = syncPrev;
-    syncPrev();
+
+    adjSel.onchange = () => {
+      adjDirty = false;
+      syncPrev(true);
+    };
+    $('#adj-new').oninput = () => { adjDirty = true; };
+    syncPrev(false);
   }
 
-  $('#adj-form').onsubmit = async e => {
+  $('#adj-form').onsubmit = e => {
     e.preventDefault();
-    try {
-      await api('/api/inventory/adjustments', {
-        method: 'POST',
-        body: {
-          ingredient_id: Number($('#adj-ing').value),
-          new_qty: Number($('#adj-new').value),
-          reason: $('#adj-reason').value
-        }
-      });
-      toast('Stock adjustment applied');
-      await loadAll();
-    } catch (err) { toast(err.message); }
+    if (!validateForm(e.target)) return;
+    const ingId = Number($('#adj-ing').value);
+    const item = cache.items.find(i => i.id === ingId);
+    const newQty = Number($('#adj-new').value);
+    const reason = $('#adj-reason').value;
+    const prevQty = item ? item.qty : 0;
+    const diff = Math.round((newQty - prevQty) * 100) / 100;
+    const diffLabel = `${diff >= 0 ? '+' : ''}${diff} ${item?.unit || ''}`;
+
+    modal.confirm({
+      title: 'Confirm Stock Adjustment',
+      message: `Update "${item?.name || 'Ingredient'}" physical count from ${prevQty} ${item?.unit || ''} to ${newQty} ${item?.unit || ''} (${diffLabel}) for "${reason}"?`,
+      confirmText: 'Apply Adjustment',
+      onConfirm: async () => {
+        try {
+          await api('/api/inventory/adjustments', {
+            method: 'POST',
+            body: { ingredient_id: ingId, new_qty: newQty, reason }
+          });
+          adjDirty = false;
+          toast('Stock adjustment applied');
+          await loadAll();
+        } catch (err) { toast(err.message); }
+      }
+    });
   };
 
+  // --- OCR Stock Capture & Review ---
+  function parseOcrReceiptText(text) {
+    const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const parsed = [];
+    const unitRe = '(kg|g|l|ml|pcs|pc|tray|trays|pack|packs|box|boxes|sack|sacks|bottle|bottles|can|cans)';
+
+    for (const line of lines) {
+      if (/^(total|subtotal|tax|vat|cash|change|date|receipt|invoice|thank|your daily)/i.test(line)) continue;
+      let name = '';
+      let qty = '';
+      let unit = 'kg';
+
+      // Pattern 1: "All-Purpose Flour 25 kg" or "All-Purpose Flour - 25kg" or "Butter x 5 pcs"
+      let m = line.match(new RegExp(`^([A-Za-z][A-Za-z0-9\\s\\-&/'.]+?)[\\s:\\-xX*]+(\\d+(?:\\.\\d+)?)\\s*${unitRe}?$`, 'i'));
+      if (m) {
+        name = m[1].replace(/[-:xX*]+$/, '').trim();
+        qty = Number(m[2]);
+        unit = (m[3] || '').toLowerCase() || 'pcs';
+      } else {
+        // Pattern 2: "25 kg All-Purpose Flour"
+        m = line.match(new RegExp(`^(\\d+(?:\\.\\d+)?)\\s*${unitRe}?\\s+([A-Za-z][A-Za-z0-9\\s\\-&/'.]+)$`, 'i'));
+        if (m) {
+          qty = Number(m[1]);
+          unit = (m[2] || '').toLowerCase() || 'pcs';
+          name = m[3].trim();
+        }
+      }
+
+      if (!name || !qty || Number.isNaN(qty) || qty <= 0) continue;
+
+      const lower = name.toLowerCase();
+      const matched = cache.items.find(i =>
+        i.name.toLowerCase() === lower ||
+        i.name.toLowerCase().includes(lower) ||
+        lower.includes(i.name.toLowerCase())
+      );
+
+      parsed.push({
+        mode: matched ? 'existing' : 'new',
+        ingredient_id: matched ? matched.id : '',
+        name: matched ? matched.name : name,
+        qty,
+        unit: matched ? matched.unit : unit
+      });
+    }
+    return parsed;
+  }
+
+  let tesseractLoader = null;
+  function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (!tesseractLoader) {
+      tesseractLoader = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        s.onload = () => (window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR unavailable')));
+        s.onerror = () => reject(new Error('OCR library could not be loaded'));
+        document.head.appendChild(s);
+      });
+    }
+    return tesseractLoader;
+  }
+
+  function openOcrStockModal() {
+    let rows = [];
+
+    modal.open({
+      title: 'Scan / OCR Stock Document',
+      body: `
+        <div style="display:grid;gap:12px">
+          <div class="alert info" style="margin-bottom:0">
+            <span>Upload or capture a receipt/delivery note. Review and edit all extracted items before saving — nothing is saved automatically.</span>
+          </div>
+          <div class="form-field">
+            <label for="ocr-file">Upload or Capture Receipt / Document Image</label>
+            <input id="ocr-file" class="input" type="file" accept="image/*" capture="environment">
+          </div>
+          <div id="ocr-preview-wrap" hidden class="ocr-preview-box">
+            <img id="ocr-img" alt="Uploaded receipt preview">
+            <div style="flex:1;min-width:0">
+              <div id="ocr-status" style="font-size:13px;font-weight:600;margin-bottom:6px">Ready to scan</div>
+              <div class="form-field">
+                <label for="ocr-raw">Extracted / Receipt Text (editable)</label>
+                <textarea id="ocr-raw" class="input" style="min-height:76px" placeholder="e.g.&#10;All-Purpose Flour 25 kg&#10;White Sugar 10 kg&#10;Butter 5 kg"></textarea>
+              </div>
+              <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn btn-outline btn-sm" id="ocr-parse">Extract Items from Text</button>
+              </div>
+            </div>
+          </div>
+          <div id="ocr-manual-wrap">
+            <button type="button" class="btn btn-outline btn-sm" id="ocr-add-row">+ Add Item Row Manually</button>
+          </div>
+          <div id="ocr-rows" class="ocr-rows"></div>
+        </div>
+      `,
+      footer: `<button type="button" class="btn btn-outline" id="ocr-cancel">Cancel</button><button type="button" class="btn" id="ocr-save">Review &amp; Save Stocks</button>`
+    });
+
+    const renderRows = () => {
+      const container = $('#ocr-rows');
+      if (!rows.length) {
+        container.innerHTML = '<div class="empty-state" style="padding:18px"><strong>No items extracted yet</strong><p>Upload a receipt image or add a row manually to review.</p></div>';
+        return;
+      }
+      container.innerHTML = rows.map((r, idx) => `
+        <div class="ocr-row" data-ocr-idx="${idx}">
+          <div class="form-field">
+            <label>Stock Item Name</label>
+            <input class="input ocr-name" value="${esc(r.name)}" placeholder="e.g., All-Purpose Flour" required>
+          </div>
+          <div class="form-field">
+            <label>Qty</label>
+            <input class="input ocr-qty" type="number" min="0.1" step="0.1" value="${esc(r.qty)}" required>
+          </div>
+          <div class="form-field">
+            <label>Unit</label>
+            <input class="input ocr-unit" value="${esc(r.unit)}" placeholder="kg" required>
+          </div>
+          <div class="form-field">
+            <label>Action</label>
+            <select class="input ocr-mode">
+              <option value="existing" ${r.mode === 'existing' ? 'selected' : ''}>Add to Existing</option>
+              <option value="new" ${r.mode === 'new' ? 'selected' : ''}>New Stock Item</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm ocr-rm" style="margin-top:22px" aria-label="Remove row">&times;</button>
+        </div>
+      `).join('');
+
+      $$('.ocr-row', container).forEach((rowEl, idx) => {
+        rowEl.querySelector('.ocr-name').oninput = e => { rows[idx].name = e.target.value; };
+        rowEl.querySelector('.ocr-qty').oninput = e => { rows[idx].qty = e.target.value; };
+        rowEl.querySelector('.ocr-unit').oninput = e => { rows[idx].unit = e.target.value; };
+        rowEl.querySelector('.ocr-mode').onchange = e => { rows[idx].mode = e.target.value; };
+        rowEl.querySelector('.ocr-rm').onclick = () => {
+          rows.splice(idx, 1);
+          renderRows();
+        };
+      });
+    };
+
+    renderRows();
+
+    $('#ocr-add-row').onclick = () => {
+      rows.push({ mode: 'new', ingredient_id: '', name: '', qty: '', unit: 'kg' });
+      renderRows();
+    };
+
+    $('#ocr-parse').onclick = () => {
+      const parsed = parseOcrReceiptText($('#ocr-raw').value);
+      if (!parsed.length) {
+        toast('No items detected. Edit text (e.g. "Flour 25 kg") or add rows manually.');
+        return;
+      }
+      rows = parsed;
+      renderRows();
+      toast(`Extracted ${rows.length} item(s) — please review before saving.`);
+    };
+
+    $('#ocr-file').onchange = async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const previewWrap = $('#ocr-preview-wrap');
+      const statusEl = $('#ocr-status');
+      previewWrap.hidden = false;
+
+      const reader = new FileReader();
+      reader.onload = () => { $('#ocr-img').src = reader.result; };
+      reader.readAsDataURL(file);
+
+      statusEl.textContent = 'Scanning image with OCR…';
+      try {
+        const Tesseract = await loadTesseract();
+        const res = await Tesseract.recognize(file, 'eng');
+        const text = (res?.data?.text || '').trim();
+        $('#ocr-raw').value = text;
+        const parsed = parseOcrReceiptText(text);
+        if (parsed.length) {
+          rows = parsed;
+          renderRows();
+          statusEl.textContent = `OCR complete · ${rows.length} item(s) extracted. Please verify below.`;
+        } else {
+          statusEl.textContent = 'OCR finished, but no structured lines were matched. Edit text or add rows below.';
+        }
+      } catch {
+        statusEl.textContent = 'Offline / OCR engine unavailable. Enter or paste receipt text below and click "Extract Items from Text", or add rows manually.';
+      }
+    };
+
+    $('#ocr-cancel').onclick = modal.close;
+    $('#ocr-save').onclick = () => {
+      if (!rows.length) {
+        toast('Add or extract at least one stock item to save.');
+        return;
+      }
+      if (!validateForm($('#ocr-rows'))) return;
+
+      const verified = rows.map(r => ({
+        name: String(r.name).trim(),
+        qty: Number(r.qty),
+        unit: String(r.unit).trim(),
+        mode: r.mode
+      }));
+
+      modal.confirm({
+        title: 'Confirm Verified OCR Stocks',
+        message: `Save ${verified.length} verified stock item(s): ${verified.map(v => `${v.name} (+${v.qty} ${v.unit})`).join(', ')}?`,
+        confirmText: 'Save Stocks',
+        onConfirm: async () => {
+          try {
+            for (const v of verified) {
+              const existing = cache.items.find(i => i.name.toLowerCase() === v.name.toLowerCase());
+              if (v.mode === 'existing' && existing) {
+                await api('/api/inventory/movements', {
+                  method: 'POST',
+                  body: {
+                    ingredient_id: existing.id,
+                    type: 'Stock In',
+                    qty: v.qty,
+                    reason: 'OCR receipt stock-in'
+                  }
+                });
+              } else {
+                await api('/api/ingredients', {
+                  method: 'POST',
+                  body: { name: v.name, unit: v.unit, qty: v.qty, min: 10, max: null, supplier: '' }
+                });
+              }
+            }
+            toast(`Saved ${verified.length} verified stock item(s)`);
+            await loadAll();
+          } catch (err) {
+            toast(err.message);
+          }
+        }
+      });
+    };
+  }
+
+  if ($('#btn-ocr-stock')) $('#btn-ocr-stock').onclick = openOcrStockModal;
+
   loadAll().catch(e => toast(e.message));
-  window.addEventListener('nstock:sync', loadAll);
+  window.addEventListener('nstock:sync', () => loadAll({ isSync: true }));
 })();

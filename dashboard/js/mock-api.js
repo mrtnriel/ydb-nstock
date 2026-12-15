@@ -1661,12 +1661,23 @@
     }
 
     if (pathname === '/api/sales/summary' && method === 'GET') {
-      const daysN = Math.max(1, Number(params.get('days') || 7));
       const latest = latestActiveDate(db);
       if (!latest) return respond(200, { days: [], prev_period_sales: 0, products: [], weekly: [], monthly: [] });
 
-      const dEnd = latest;
-      const dStart = addDaysISO(dEnd, -(daysN - 1));
+      const qFrom = params.get('from');
+      const qTo = params.get('to');
+      let dStart, dEnd, daysN;
+      if (qFrom && qTo && /^\d{4}-\d{2}-\d{2}$/.test(qFrom) && /^\d{4}-\d{2}-\d{2}$/.test(qTo)) {
+        dStart = qFrom <= qTo ? qFrom : qTo;
+        dEnd = qFrom <= qTo ? qTo : qFrom;
+        const [sy, sm, sd] = dStart.split('-').map(Number);
+        const [ey, em, ed] = dEnd.split('-').map(Number);
+        daysN = Math.max(1, Math.min(90, Math.round((Date.UTC(ey, em - 1, ed) - Date.UTC(sy, sm - 1, sd)) / 86400000) + 1));
+      } else {
+        daysN = Math.max(1, Number(params.get('days') || 7));
+        dEnd = latest;
+        dStart = addDaysISO(dEnd, -(daysN - 1));
+      }
       const prevStart = addDaysISO(dStart, -daysN);
       const prevEnd = addDaysISO(dStart, -1);
 
@@ -1770,6 +1781,8 @@
         .map(([label, sales]) => ({ label, sales: round2(sales) }));
 
       return respond(200, {
+        from: dStart,
+        to: dEnd,
         days: daysList,
         prev_period_sales: round2(prevTotal),
         products: productsPerf,

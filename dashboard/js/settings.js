@@ -1,5 +1,5 @@
 (() => {
-  const { $, esc, dataTable, tabs, modal, csv, api, ensureAuth, prefs, savePrefs, toast } = window.NS;
+  const { $, esc, dataTable, tabs, modal, csv, api, ensureAuth, prefs, savePrefs, toast, validateForm } = window.NS;
   tabs($('.tabs'));
 
   let users = [], roles = [], logs = [], imports = [];
@@ -69,6 +69,7 @@
     });
     $('#mu-cancel').onclick = modal.close;
     $('#mu-save').onclick = async () => {
+      if (!validateForm($('.modal-body'))) return;
       try {
         if (isEdit) {
           await api(`/api/users/${u.id}`, {
@@ -121,19 +122,27 @@
       users
     );
 
-    $('#user-table').onclick = async e => {
+    $('#user-table').onclick = e => {
       const btn = e.target.closest('button[data-uact]');
       if (!btn) return;
       const u = users.find(x => x.id === Number(btn.dataset.id));
       if (!u) return;
       if (btn.dataset.uact === 'edit') openUserModal(u);
       else {
-        try {
-          const next = u.status === 'Active' ? 'Inactive' : 'Active';
-          await api(`/api/users/${u.id}`, { method: 'PUT', body: { status: next } });
-          toast(`${u.full_name} is now ${next}`);
-          await loadAll();
-        } catch (err) { toast(err.message); }
+        const next = u.status === 'Active' ? 'Inactive' : 'Active';
+        modal.confirm({
+          title: `${next === 'Inactive' ? 'Deactivate' : 'Activate'} User`,
+          message: `Set "${u.full_name}" (${u.username}) to ${next}?`,
+          confirmText: next === 'Inactive' ? 'Deactivate' : 'Activate',
+          danger: next === 'Inactive',
+          onConfirm: async () => {
+            try {
+              await api(`/api/users/${u.id}`, { method: 'PUT', body: { status: next } });
+              toast(`${u.full_name} is now ${next}`);
+              await loadAll();
+            } catch (err) { toast(err.message); }
+          }
+        });
       }
     };
 
@@ -149,6 +158,7 @@
 
   $('#profile-form').onsubmit = async e => {
     e.preventDefault();
+    if (!validateForm(e.target)) return;
     try {
       await api('/api/auth/profile', {
         method: 'PUT',
@@ -160,7 +170,9 @@
 
   $('#pass-form').onsubmit = async e => {
     e.preventDefault();
-    if ($('#pw-new').value !== $('#pw-conf').value) return toast('New password and confirmation do not match.');
+    if (!validateForm(e.target, {
+      'pw-conf': el => (el.value !== $('#pw-new').value ? 'Passwords do not match.' : '')
+    })) return;
     try {
       await api('/api/auth/password', {
         method: 'PUT',
@@ -206,10 +218,12 @@
     if ($('#pref-forecast')) prefs.forecastAlerts = $('#pref-forecast').value;
     savePrefs();
     const dl = $('#dl');
-    const di = $('#di');
-    if (dl && di && di.value) {
-      const [y, m, d] = di.value.split('-');
-      dl.textContent = prefs.dateFormat === 'YYYY-MM-DD' ? `${y}-${m}-${d}` : `${m} / ${d} / ${y}`;
+    if (dl) {
+      const now = new Date();
+      const y = String(now.getFullYear());
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      dl.textContent = prefs.dateFormat === 'YYYY-MM-DD' ? `${y}-${m}-${d}` : `${m}/${d}/${y}`;
     }
     toast('Display preferences saved');
   };
@@ -237,25 +251,30 @@
   if ($('#import-form')) {
     $('#import-form').onsubmit = async e => {
       e.preventDefault();
+      if (!validateForm(e.target)) return;
       const fileInp = $('#imp-file');
       const file = fileInp?.files?.[0];
-      if (!file) return toast('Please choose a CSV file to import.');
-      try {
-        const text = await file.text();
-        const res = await api('/api/prototype/imports', {
-          method: 'POST',
-          body: {
-            type: $('#imp-type').value,
-            filename: file.name,
-            csv_text: text
+      if (!file) return;
+      const type = $('#imp-type').value;
+      modal.confirm({
+        title: 'Confirm CSV Import',
+        message: `Import "${file.name}" as ${type}?`,
+        confirmText: 'Import CSV',
+        onConfirm: async () => {
+          try {
+            const text = await file.text();
+            const res = await api('/api/prototype/imports', {
+              method: 'POST',
+              body: { type, filename: file.name, csv_text: text }
+            });
+            e.target.reset();
+            toast(`Imported ${res.rows_imported} rows from ${file.name}`);
+            await loadAll();
+          } catch (err) {
+            toast(err.message);
           }
-        });
-        e.target.reset();
-        toast(`Imported ${res.rows_imported} rows from ${file.name}`);
-        await loadAll();
-      } catch (err) {
-        toast(err.message);
-      }
+        }
+      });
     };
   }
 

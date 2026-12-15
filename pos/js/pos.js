@@ -61,8 +61,49 @@
     }
   }
 
+  function setFieldError(el, msg) {
+    if (!el) return;
+    if (msg) {
+      el.setAttribute('aria-invalid', 'true');
+      el.classList.add('is-invalid');
+    } else {
+      el.removeAttribute('aria-invalid');
+      el.classList.remove('is-invalid');
+    }
+    const parent = el.closest('.form-field') || el.parentElement;
+    if (!parent) return;
+    let errEl = parent.querySelector(':scope > .field-err');
+    if (!errEl) {
+      errEl = document.createElement('p');
+      errEl.className = 'field-err';
+      errEl.setAttribute('role', 'alert');
+      errEl.hidden = true;
+      el.insertAdjacentElement('afterend', errEl);
+    }
+    errEl.textContent = msg || '';
+    errEl.hidden = !msg;
+  }
+
+  function validateForm(root) {
+    if (!root) return true;
+    const fields = [...root.querySelectorAll('[required]')];
+    let firstBad = null;
+    for (const el of fields) {
+      const msg = !String(el.value ?? '').trim() ? 'This field is required.' : '';
+      setFieldError(el, msg);
+      if (msg && !firstBad) firstBad = el;
+      if (!el.dataset.nsValBound) {
+        el.dataset.nsValBound = '1';
+        el.addEventListener('input', () => setFieldError(el, !String(el.value ?? '').trim() ? 'This field is required.' : ''));
+      }
+    }
+    if (firstBad) { firstBad.focus(); return false; }
+    return true;
+  }
+
   $('#pos-login-form').onsubmit = async e => {
     e.preventDefault();
+    if (!validateForm(e.target)) return;
     try {
       const res = await api('/api/auth/login', {
         method: 'POST',
@@ -207,6 +248,9 @@
     const rec = Number($('#cash-received').value || 0);
     const chg = Math.max(0, rec - total);
     $('#cart-change').textContent = peso2(chg);
+    if (rec >= total && String($('#cash-received').value || '').trim()) {
+      setFieldError($('#cash-received'), '');
+    }
   }
   $('#cash-received').oninput = updateChange;
 
@@ -221,12 +265,16 @@
   $('#btn-checkout').onclick = async () => {
     if (!cart.length) return;
     const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
-    const received = payMethod === 'Cash' ? Number($('#cash-received').value || 0) : total;
-    if (payMethod === 'Cash' && received < total) {
-      toast('Cash received is less than total amount.');
-      $('#cash-received').focus();
+    const cashEl = $('#cash-received');
+    const received = payMethod === 'Cash' ? Number(cashEl.value || 0) : total;
+    if (payMethod === 'Cash' && (!String(cashEl.value || '').trim() || received < total)) {
+      const msg = !String(cashEl.value || '').trim() ? 'This field is required.' : 'Cash received is less than total amount.';
+      setFieldError(cashEl, msg);
+      toast(msg);
+      cashEl.focus();
       return;
     }
+    setFieldError(cashEl, '');
 
     const btn = $('#btn-checkout');
     btn.disabled = true;
@@ -344,7 +392,8 @@
   if ($('#void-confirm')) {
     $('#void-confirm').onclick = async () => {
       if (!pendingVoidId) return;
-      const reason = ($('#void-reason')?.value || '').trim() || 'Voided by manager';
+      if (!validateForm($('#void-modal'))) return;
+      const reason = ($('#void-reason')?.value || '').trim();
       try {
         await api(`/api/pos/transactions/${pendingVoidId}/void`, {
           method: 'POST',

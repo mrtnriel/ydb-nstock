@@ -1,5 +1,5 @@
 (() => {
-  const { $, esc, num, sum, chart, dataTable, tabs, api, ensureAuth, toast } = window.NS;
+  const { $, esc, num, sum, chart, dataTable, tabs, modal, api, ensureAuth, toast, validateForm } = window.NS;
   tabs($('.tabs'));
 
   const syncRemaining = () => {
@@ -84,41 +84,67 @@
     `).join('') || '<li><span>No waste recorded</span></li>';
   }
 
-  $('#leftover-form').onsubmit = async e => {
+  $('#leftover-form').onsubmit = e => {
     e.preventDefault();
-    try {
-      await api('/api/leftovers', {
-        method: 'POST',
-        body: {
-          product_id: Number($('#lo-prod').value),
-          date: $('#lo-date').value,
-          produced: Number($('#lo-prod-qty').value),
-          sold: Number($('#lo-sold-qty').value)
-        }
-      });
-      e.target.reset();
-      toast('Leftover record saved');
-      await loadAll();
-    } catch (err) { toast(err.message); }
+    if (!validateForm(e.target)) return;
+    const prodName = $('#lo-prod').selectedOptions[0]?.textContent || 'Product';
+    const produced = Number($('#lo-prod-qty').value);
+    const sold = Number($('#lo-sold-qty').value);
+    const rem = Math.max(0, produced - sold);
+    modal.confirm({
+      title: 'Confirm Leftover Record',
+      message: `Save end-of-day leftover count for "${prodName}" on ${$('#lo-date').value}: Produced ${produced}, Sold ${sold}, Remaining ${rem}?`,
+      confirmText: 'Save Leftover',
+      onConfirm: async () => {
+        try {
+          await api('/api/leftovers', {
+            method: 'POST',
+            body: {
+              product_id: Number($('#lo-prod').value),
+              date: $('#lo-date').value,
+              produced,
+              sold
+            }
+          });
+          e.target.reset();
+          toast('Leftover record saved');
+          await loadAll();
+        } catch (err) { toast(err.message); }
+      }
+    });
   };
 
-  $('#waste-form').onsubmit = async e => {
+  $('#waste-form').onsubmit = e => {
     e.preventDefault();
-    try {
-      await api('/api/waste', {
-        method: 'POST',
-        body: {
-          product_id: Number($('#w-prod').value),
-          qty: Number($('#w-qty').value),
-          date: $('#w-date').value,
-          reason: $('#w-reason').value,
-          remarks: $('#w-remarks').value.trim()
-        }
-      });
-      e.target.reset();
-      toast('Waste record saved');
-      await loadAll();
-    } catch (err) { toast(err.message); }
+    if (!validateForm(e.target)) return;
+    const prodName = $('#w-prod').selectedOptions[0]?.textContent || 'Product';
+    const qty = Number($('#w-qty').value);
+    const date = $('#w-date').value;
+    const reason = $('#w-reason').value;
+    const remarks = $('#w-remarks').value.trim();
+    modal.confirm({
+      title: 'Confirm Waste Record',
+      message: `Record ${qty} wasted units of "${prodName}" on ${date} (${reason})?`,
+      confirmText: 'Save Waste Record',
+      danger: true,
+      onConfirm: async () => {
+        try {
+          await api('/api/waste', {
+            method: 'POST',
+            body: {
+              product_id: Number($('#w-prod').value),
+              qty,
+              date,
+              reason,
+              remarks
+            }
+          });
+          e.target.reset();
+          toast('Waste record saved');
+          await loadAll();
+        } catch (err) { toast(err.message); }
+      }
+    });
   };
 
   loadAll().catch(e => toast(e.message));

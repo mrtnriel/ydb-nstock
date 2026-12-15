@@ -1,5 +1,5 @@
 (() => {
-  const { $, esc, num, dataTable, tabs, modal, api, ensureAuth, toast, refreshNavBadges } = window.NS;
+  const { $, esc, num, dataTable, tabs, modal, api, ensureAuth, toast, refreshNavBadges, validateForm } = window.NS;
   tabs($('.tabs'));
 
   const prioBadge = p => `<span class="badge ${p === 'High' ? 'high-prio' : 'medium-prio'}">${esc(p)}</span>`;
@@ -45,10 +45,11 @@
         { k: 'priority', l: 'Priority', f: prioBadge },
         { k: 'explanation', l: 'Summary', sortable: false, f: v => `<span style="font-size:13px">${esc(v)}</span>` }
       ],
-      recs,
+      pending,
       {
         search: '#q-rep',
-        filterFn: o => !$('#f-rep-prio').value || o.priority === $('#f-rep-prio').value
+        filterFn: o => !$('#f-rep-prio').value || o.priority === $('#f-rep-prio').value,
+        emptyText: 'No pending AI recommendations. All recommendations have been reviewed.'
       }
     );
     $('#f-rep-prio').onchange = () => tbl.refresh();
@@ -97,7 +98,8 @@
           `
         }
       ],
-      recs
+      pending,
+      { emptyText: 'No pending recommendations awaiting review.' }
     );
 
     dataTable(
@@ -127,7 +129,7 @@
           <div class="form-grid">
             <div class="form-field">
               <label for="ra-qty">Quantity (${esc(rec.unit)})</label>
-              <input id="ra-qty" class="input" type="number" min="0.1" step="0.5" value="${rec.recommended_qty}" ${decision === 'Modified' ? '' : 'readonly'}>
+              <input id="ra-qty" class="input" type="number" min="0.1" step="0.5" value="${rec.recommended_qty}" ${decision === 'Modified' ? 'required' : 'readonly'}>
             </div>
             <div class="form-field">
               <label>Current Status</label>
@@ -135,7 +137,7 @@
             </div>
             <div class="form-field full">
               <label for="ra-rem">Remarks</label>
-              <textarea id="ra-rem" class="input" placeholder="Add review remarks...">${esc(rec.remarks || '')}</textarea>
+              <textarea id="ra-rem" class="input" placeholder="Add review remarks..." ${decision === 'Rejected' ? 'required' : ''}>${esc(rec.remarks || '')}</textarea>
             </div>
           </div>
         `,
@@ -143,6 +145,7 @@
       });
       $('#ra-cancel').onclick = modal.close;
       $('#ra-ok').onclick = async () => {
+        if (!validateForm($('.modal-body'))) return;
         try {
           await api(`/api/replenishment/${rec.id}/review`, {
             method: 'POST',

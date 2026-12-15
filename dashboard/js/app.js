@@ -290,9 +290,102 @@
     return { label: 'Normal', cls: 'normal' };
   };
 
+  function getErrorEl(el) {
+    const parent = el.closest('.form-field') || el.parentElement;
+    if (!parent) return null;
+    let errEl = parent.querySelector(':scope > .field-err, :scope > .err');
+    if (!errEl && el.id) errEl = $('#' + el.id + '-e');
+    if (!errEl) {
+      errEl = document.createElement('p');
+      errEl.className = 'field-err';
+      errEl.setAttribute('role', 'alert');
+      errEl.hidden = true;
+      el.insertAdjacentElement('afterend', errEl);
+    }
+    return errEl;
+  }
+
+  function setFieldError(el, msg) {
+    if (!el) return;
+    const fld = el.closest('.fld');
+    if (fld) fld.dataset.bad = String(!!msg);
+    if (msg) {
+      el.setAttribute('aria-invalid', 'true');
+      el.classList.add('is-invalid');
+    } else {
+      el.removeAttribute('aria-invalid');
+      el.classList.remove('is-invalid');
+    }
+    const errEl = getErrorEl(el);
+    if (errEl) {
+      errEl.textContent = msg || '';
+      errEl.hidden = !msg;
+    }
+  }
+
+  function clearFieldError(el) {
+    setFieldError(el, '');
+  }
+
+  function checkField(el, customRule) {
+    if (!el || el.disabled || el.readOnly || el.closest('[hidden]')) return '';
+    const isFile = el.type === 'file';
+    const raw = isFile ? (el.files && el.files.length ? el.files[0].name : '') : String(el.value ?? '').trim();
+    if (el.hasAttribute('required') && !raw) {
+      return 'This field is required.';
+    }
+    if (raw && el.type === 'number') {
+      const n = Number(raw);
+      if (Number.isNaN(n)) return 'Enter a valid number.';
+      if (el.min !== '' && n < Number(el.min)) return `Must be at least ${el.min}.`;
+      if (el.max !== '' && n > Number(el.max)) return `Must be at most ${el.max}.`;
+    }
+    if (raw && el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {
+      return 'Enter a valid email address.';
+    }
+    const minLen = Number(el.getAttribute('minlength') || 0);
+    if (raw && minLen > 0 && raw.length < minLen) {
+      return `Must be at least ${minLen} characters.`;
+    }
+    if (typeof customRule === 'function') {
+      return customRule(el) || '';
+    }
+    return '';
+  }
+
+  function validateForm(root, customRules = {}) {
+    if (!root) return true;
+    const fields = [...new Set([
+      ...$$('[required]', root),
+      ...Object.keys(customRules).map(k => $('#' + k, root)).filter(Boolean)
+    ])];
+    let firstBad = null;
+    for (const el of fields) {
+      const rule = (el.id && customRules[el.id]) || (el.name && customRules[el.name]);
+      const msg = checkField(el, rule);
+      setFieldError(el, msg);
+      if (msg && !firstBad) firstBad = el;
+      if (!el.dataset.nsValBound) {
+        el.dataset.nsValBound = '1';
+        const onLive = () => {
+          const liveMsg = checkField(el, rule);
+          setFieldError(el, liveMsg);
+        };
+        el.addEventListener('input', onLive);
+        el.addEventListener('change', onLive);
+      }
+    }
+    if (firstBad) {
+      firstBad.focus();
+      return false;
+    }
+    return true;
+  }
+
   window.NS = {
     $, $$, esc, num, peso, peso2, sum, icon, LOGO, toast, api, ensureAuth,
     csv, chart, dataTable, tabs, modal, invStatus, prefs, savePrefs,
+    setFieldError, clearFieldError, validateForm,
     get user() { return currentUser; }
   };
 })();

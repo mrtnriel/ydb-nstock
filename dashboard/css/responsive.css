@@ -190,13 +190,8 @@
     height: 42px;
   }
   .pill {
-    width: 42px;
-    height: 42px;
-    padding: 0;
-    justify-content: center;
-  }
-  .pill #dl {
-    display: none;
+    padding: 0 2px;
+    font-size: 12px;
   }
 
   /* KPIs: crisp 2-column grid on mobile */

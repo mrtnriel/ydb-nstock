@@ -1,5 +1,5 @@
 (() => {
-  const { $, esc, num, peso2, dataTable, tabs, modal, api, ensureAuth, toast } = window.NS;
+  const { $, esc, num, peso2, dataTable, tabs, modal, api, ensureAuth, toast, validateForm } = window.NS;
   tabs($('.tabs'));
 
   let products = [], recipes = [], ingredients = [];
@@ -32,6 +32,7 @@
     });
     $('#mp-cancel').onclick = modal.close;
     $('#mp-save').onclick = async () => {
+      if (!validateForm($('.modal-body'))) return;
       try {
         const payload = {
           name: $('#mp-name').value.trim(),
@@ -65,6 +66,7 @@
     });
     $('#mr-cancel').onclick = modal.close;
     $('#mr-save').onclick = async () => {
+      if (!validateForm($('.modal-body'))) return;
       try {
         const payload = {
           name: $('#mr-name').value.trim(),
@@ -123,16 +125,25 @@
         `).join('') || '<li><span>No ingredients mapped yet.</span></li>'}
       </ul>
     `;
-    $('#map-list').onclick = async e => {
+    $('#map-list').onclick = e => {
       const btn = e.target.closest('button[data-rm-ing]');
       if (!btn) return;
       const idx = Number(btn.dataset.rmIng);
+      const removed = rec.ingredients[idx];
       const updated = rec.ingredients.filter((_, i) => i !== idx).map(i => ({ ingredient_id: i.ingredient_id, qty: i.qty }));
-      try {
-        await api(`/api/recipes/${rec.id}`, { method: 'PUT', body: { ingredients: updated } });
-        toast('Ingredient removed from recipe');
-        await loadAll();
-      } catch (err) { toast(err.message); }
+      modal.confirm({
+        title: 'Remove Ingredient from Recipe',
+        message: `Remove "${removed?.name || 'ingredient'}" from "${rec.name}"?`,
+        confirmText: 'Remove',
+        danger: true,
+        onConfirm: async () => {
+          try {
+            await api(`/api/recipes/${rec.id}`, { method: 'PUT', body: { ingredients: updated } });
+            toast('Ingredient removed from recipe');
+            await loadAll();
+          } catch (err) { toast(err.message); }
+        }
+      });
     };
   }
 
@@ -252,6 +263,7 @@
 
   $('#map-form').onsubmit = async e => {
     e.preventDefault();
+    if (!validateForm(e.target)) return;
     const rec = recipes.find(r => r.id === Number($('#map-recipe').value));
     const ingId = Number($('#map-ing').value);
     const qty = Number($('#map-qty').value);

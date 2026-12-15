@@ -39,6 +39,11 @@
 
   const ROLE_HIDDEN = { 'Authorized Staff': ['settings'] };
 
+  function todayISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
   function formatDateDisplay(iso) {
     if (!iso) return 'Live DB';
     const [y, m, d] = iso.split('-');
@@ -121,11 +126,9 @@
               <p>${esc(b.dataset.sub || '')}</p>
             </div>
             <div class="top-actions">
-              <label class="pill" title="Active reference date">
-                ${icon('cal', 15)}
-                <span id="dl">${formatDateDisplay(prefs.selectedDate || '2026-12-14')}</span>
-                <input type="date" id="di" value="${esc(prefs.selectedDate || '2026-12-14')}" aria-label="Choose report date">
-              </label>
+              <span class="pill" title="System date">
+                <span id="dl">${formatDateDisplay(todayISO())}</span>
+              </span>
               <a href="notifications.html" class="icon-btn" aria-label="Notifications">
                 ${icon('bell', 18)}
                 <span class="dot-badge" id="hdr-notif-badge" hidden>0</span>
@@ -191,14 +194,17 @@
     };
 
     const di = $('#di');
-    di.onclick = () => di.showPicker && di.showPicker();
-    di.onchange = () => {
-      if (!di.value) return;
-      prefs.selectedDate = di.value;
-      savePrefs();
-      $('#dl').textContent = formatDateDisplay(di.value);
-      toast('Reference date updated');
-    };
+    if (di) {
+      di.onclick = () => di.showPicker && di.showPicker();
+      di.onchange = () => {
+        if (!di.value) return;
+        prefs.selectedDate = di.value;
+        savePrefs();
+        const formatted = formatDateDisplay(di.value);
+        $('#dl').textContent = formatted;
+        toast('Reference date updated');
+      };
+    }
 
     if (hiddenPages.includes(page) && main) {
       main.innerHTML = `<section class="card"><h2>Access Restricted</h2><p>Your role (<strong>${esc(role)}</strong>) does not have permission to access this module.</p><p class="note"><a href="dashboard.html">Return to Dashboard</a></p></section>`;
