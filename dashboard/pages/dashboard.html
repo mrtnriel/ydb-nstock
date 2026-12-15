@@ -6,69 +6,68 @@
 <title>Dashboard · NStock</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/styles.css">
 <link rel="stylesheet" href="../css/components.css">
 <link rel="stylesheet" href="../css/responsive.css">
 </head>
-<body data-page="dashboard" data-title="Dashboard" data-sub="Centralized overview of Your Daily Bread – The Grove operations">
+<body data-page="dashboard" data-title="Dashboard" data-sub="Your Daily Bread – The Grove · Daily Operations">
 <main>
   <section class="kpis" id="kpis" aria-label="Operational summary metrics"></section>
+
+  <nav class="quick-actions" id="quick-actions" aria-label="Quick actions"></nav>
 
   <div class="row">
     <div class="stack">
       <section class="card">
         <div class="card-head">
-          <h2>Sales Analytics <small>(Last 7 Days)</small></h2>
-          <a class="card-link" href="sales-report.html">Open Sales Report →</a>
+          <h2>Sales Analytics <small>Last 7 Days</small></h2>
+          <a class="card-link" href="sales-report.html">Sales Report →</a>
         </div>
         <div class="plot bg" id="trend"></div>
-        <div class="grid-2" id="sales-highlights" style="margin-top:14px"></div>
+        <div class="grid-2" id="sales-highlights"></div>
       </section>
 
       <section class="card">
         <div class="card-head">
           <h2>Inventory Overview</h2>
-          <a class="card-link" href="inventory.html">Manage Inventory →</a>
+          <a class="card-link" href="inventory.html">Manage Stock →</a>
         </div>
         <div id="inv-summary"></div>
+      </section>
+      <section class="card">
+        <div class="card-head">
+          <h2>Recent Activity</h2>
+          <a class="card-link" href="settings.html#p5">Activity Logs →</a>
+        </div>
+        <ul class="list" id="dash-logs"></ul>
       </section>
     </div>
 
     <div class="stack">
       <section class="card fc">
         <div class="card-head">
-          <h2>AI Insights <small>(Tomorrow)</small></h2>
-          <a class="card-link" href="replenishment.html">Replenishment →</a>
+          <h2>AI Forecast <small>Tomorrow</small></h2>
+          <a class="card-link" href="replenishment.html">Restock →</a>
         </div>
-        <div class="alert info" style="margin-bottom:10px">
+        <div class="alert info">
           <span>Prototype forecast for decision support — no live AI model is connected.</span>
         </div>
         <ul class="list" id="fc"></ul>
-        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--soft)">
-          <strong style="font-size:13px;color:var(--muted)">Key Demand Factors &amp; Restock Actions</strong>
-          <ul class="recs" id="recs" style="margin-top:6px"></ul>
+        <div class="sub-panel pad">
+          <div class="sub-panel-title">Key Demand &amp; Restock Actions</div>
+          <ul class="recs" id="recs"></ul>
         </div>
       </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Alerts &amp; Pending Approvals</h2>
+          <a class="card-link" href="notifications.html">View All →</a>
+        </div>
+        <div class="notif-list" id="dash-alerts"></div>
+      </section>
     </div>
-  </div>
-
-  <div class="grid-2">
-    <section class="card">
-      <div class="card-head">
-        <h2>Notifications &amp; Pending Approvals</h2>
-        <a class="card-link" href="notifications.html">All Notifications →</a>
-      </div>
-      <div class="notif-list" id="dash-alerts"></div>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <h2>Recent Activities &amp; Updates</h2>
-        <a class="card-link" href="settings.html#p5">Activity Logs →</a>
-      </div>
-      <ul class="list" id="dash-logs"></ul>
-    </section>
   </div>
 </main>
 <script src="../js/seed-data.js"></script>

@@ -10,6 +10,17 @@
     $('#' + inp.id + '-e').textContent = msg;
   };
 
+  $$('.demo-chip').forEach(chip => {
+    chip.onclick = () => {
+      f.user.value = chip.dataset.demoUser || '';
+      f.pass.value = chip.dataset.demoPass || '';
+      setErr(f.user, '');
+      setErr(f.pass, '');
+      toast(`Filled ${chip.querySelector('strong')?.textContent || 'demo'} credentials`);
+      $('button[type="submit"]', f).focus();
+    };
+  });
+
   f.onsubmit = async e => {
     e.preventDefault();
     const u = f.user;
@@ -35,7 +46,7 @@
       toast(err.message || 'Login failed');
       setErr(p, err.message || 'Invalid credentials');
       btn.disabled = false;
-      btn.textContent = 'Log in to NStock';
+      btn.textContent = 'Sign in to Dashboard';
     }
   };
 })();

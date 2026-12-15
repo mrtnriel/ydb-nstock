@@ -6,7 +6,7 @@
 <title>Log in · NStock</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/responsive.css">
@@ -16,32 +16,49 @@
   <div class="lcard">
     <div class="lcard-logo" id="login-logo"></div>
     <h1>NStock</h1>
-    <p>AI-Powered Inventory Forecasting &amp; Replenishment<br><small>Your Daily Bread – The Grove</small></p>
+    <p>Inventory Forecasting &amp; Replenishment<br><small>Your Daily Bread · The Grove</small></p>
     <form id="login" class="f" novalidate>
       <div>
-        <label class="fld">
+        <label class="fld-label" for="user">Username or Email</label>
+        <div class="fld">
           <span data-i="user"></span>
-          <input id="user" name="user" placeholder="Username / Email" autocomplete="username" aria-describedby="user-e" value="owner">
-        </label>
+          <input id="user" name="user" placeholder="Enter username" autocomplete="username" aria-describedby="user-e" value="owner">
+        </div>
         <p class="err" id="user-e" role="alert"></p>
       </div>
       <div>
-        <label class="fld">
+        <label class="fld-label" for="pass">Password</label>
+        <div class="fld">
           <span data-i="lock"></span>
-          <input id="pass" name="pass" type="password" placeholder="Password" autocomplete="current-password" aria-describedby="pass-e" value="owner123">
-        </label>
+          <input id="pass" name="pass" type="password" placeholder="Enter password" autocomplete="current-password" aria-describedby="pass-e" value="owner123">
+        </div>
         <p class="err" id="pass-e" role="alert"></p>
       </div>
-      <button class="btn" type="submit">Log in to NStock</button>
-      <div class="alert info" style="margin:0;text-align:left;font-size:12.5px">
-        <span><strong>Demo Accounts:</strong><br>
-        Owner: <code>owner</code> / <code>owner123</code><br>
-        Manager: <code>manager</code> / <code>manager123</code><br>
-        Staff: <code>staff</code> / <code>staff123</code> · Cashier: <code>cashier</code> / <code>cashier123</code></span>
+      <button class="btn" type="submit">Sign in to Dashboard</button>
+      <div class="demo-accounts">
+        <div class="demo-accounts-title">Quick Demo Sign-In</div>
+        <div class="demo-pills">
+          <button type="button" class="demo-chip" data-demo-user="owner" data-demo-pass="owner123">
+            <strong>Owner</strong>
+            <span>owner</span>
+          </button>
+          <button type="button" class="demo-chip" data-demo-user="manager" data-demo-pass="manager123">
+            <strong>Manager</strong>
+            <span>manager</span>
+          </button>
+          <button type="button" class="demo-chip" data-demo-user="staff" data-demo-pass="staff123">
+            <strong>Staff</strong>
+            <span>staff</span>
+          </button>
+          <button type="button" class="demo-chip" data-demo-user="cashier" data-demo-pass="cashier123">
+            <strong>Cashier</strong>
+            <span>cashier</span>
+          </button>
+        </div>
       </div>
     </form>
     <div class="lk">
-      <a href="../pos/index.html" style="font-size:13px;font-weight:600">Open POS Terminal →</a>
+      <a href="../pos/index.html">Open POS Terminal →</a>
     </div>
   </div>
 </main>

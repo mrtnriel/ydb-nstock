@@ -21,7 +21,12 @@
     lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
     menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
-    pos: '<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M6 12h4M14 12h4M8 21h8"/>'
+    pos: '<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M6 12h4M14 12h4M8 21h8"/>',
+    close: '<path d="M18 6L6 18M6 6l12 12"/>',
+    alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+    trend: '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
+    receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8M8 11h8M8 15h5"/>',
+    more: '<circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/>'
   };
 
   const icon = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
@@ -124,31 +129,37 @@
     const max = Math.ceil(rawMax / step) * step || step;
     const st = pw / data.length;
     const y = v => T + ph - (v / max) * ph;
-    const fmtY = opts.fmtY || (v => (v >= 1000 ? (opts.prefix ?? '₱') + Math.round(v / 1000) + 'k' : (opts.prefix ?? '₱') + v));
+    const fmtY = opts.fmtY || (v => (v >= 1000 ? (opts.prefix ?? '₱') + (v % 1000 === 0 ? (v / 1000) : (v / 1000).toFixed(1)) + 'k' : (opts.prefix ?? '₱') + v));
     const fmtTip = opts.fmtTip || (v => (opts.prefix ?? '₱') + num(v));
 
+    const gradId = 'nsg-' + Math.random().toString(36).slice(2, 8);
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.ariaLabel || 'Chart')}">`;
     for (let v = 0; v <= max; v += step) {
-      s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#d0d5dd" stroke-dasharray="3,3"/>`;
-      s += `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5a626a" font-weight="500">${esc(fmtY(v))}</text>`;
+      s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e9e4d5" stroke-dasharray="${v === 0 ? '' : '3,3'}"/>`;
+      s += `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#78716c" font-weight="500">${esc(fmtY(v))}</text>`;
     }
     const cx = i => L + st * i + st / 2;
     if (type === 'bar') {
+      const fill = opts.color || '#d49a1a';
       data.forEach((v, i) => {
-        const bw = Math.min(st * 0.65, 42);
-        const fill = opts.color || '#3c8539';
-        s += `<rect x="${cx(i) - bw / 2}" y="${y(v)}" width="${bw}" height="${Math.max(2, y(0) - y(v))}" rx="4" fill="${fill}"><title>${esc(labels[i])}: ${esc(fmtTip(v))}</title></rect>`;
+        const bw = Math.min(st * 0.58, 38);
+        const h = Math.max(2, y(0) - y(v));
+        s += `<rect x="${cx(i) - bw / 2}" y="${y(v)}" width="${bw}" height="${h}" rx="5" fill="${fill}" opacity="${i === data.length - 1 ? 1 : 0.82}"><title>${esc(labels[i])}: ${esc(fmtTip(v))}</title></rect>`;
       });
     } else {
-      const stroke = opts.color || '#1f5fb0';
-      s += `<polyline fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round" points="${data.map((v, i) => cx(i) + ',' + y(v)).join(' ')}"/>`;
+      const stroke = opts.color || '#c88a12';
+      const pts = data.map((v, i) => `${cx(i)},${y(v)}`).join(' ');
+      const areaPts = `${cx(0)},${y(0)} ${pts} ${cx(data.length - 1)},${y(0)}`;
+      s += `<defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f2c649" stop-opacity="0.34"/><stop offset="100%" stop-color="#f2c649" stop-opacity="0.02"/></linearGradient></defs>`;
+      s += `<polygon points="${areaPts}" fill="url(#${gradId})"/>`;
+      s += `<polyline fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>`;
       data.forEach((v, i) => {
-        s += `<circle cx="${cx(i)}" cy="${y(v)}" r="4.5" fill="${stroke}" stroke="#fff" stroke-width="1.5"><title>${esc(labels[i])}: ${esc(fmtTip(v))}</title></circle>`;
+        s += `<circle cx="${cx(i)}" cy="${y(v)}" r="4.5" fill="#fff" stroke="${stroke}" stroke-width="2.5"><title>${esc(labels[i])}: ${esc(fmtTip(v))}</title></circle>`;
       });
     }
     labels.forEach((l, i) => {
       const last = i === labels.length - 1;
-      s += `<text x="${cx(i)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#2e3338" font-weight="${last ? 700 : 500}">${esc(l)}</text>`;
+      s += `<text x="${cx(i)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="${last ? '#1c1917' : '#57534e'}" font-weight="${last ? 700 : 500}">${esc(l)}</text>`;
     });
     s += '</svg>';
     el.innerHTML = s;
@@ -181,7 +192,7 @@
       const body = r.map(o => `<tr>${cols.map(c => {
         const val = c.f ? c.f(o[c.k], o) : esc(o[c.k]);
         const cls = c.num ? ' class="num"' : '';
-        return `<td data-label="${esc(c.l)}"${cls}>${val}</td>`;
+        return `<td data-label="${esc(c.l)}"${cls}><span class="cell-val">${val}</span></td>`;
       }).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}"><div class="empty-state"><strong>No records found</strong><p>${esc(opt.emptyText || 'Try adjusting your search or filters.')}</p></div></td></tr>`;
 
       el.innerHTML = `<div class="${opt.mobileCards !== false ? 'mobile-cards' : ''}"><div class="tw"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;

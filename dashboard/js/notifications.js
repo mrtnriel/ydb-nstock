@@ -13,9 +13,8 @@
       <div class="notif-item ${n.read ? '' : 'unread'}">
         <div class="notif-body">
           <div class="notif-title">
+            <span class="notif-title-text">${!n.read ? '<span class="unread-dot" role="img" aria-label="Unread" title="Unread"></span>' : ''}${esc(n.title)}</span>
             <span class="badge ${esc(n.severity)}">${esc(n.category)}</span>
-            <span>${esc(n.title)}</span>
-            ${!n.read ? '<span class="badge info">Unread</span>' : ''}
           </div>
           <p style="margin:0;font-size:14px;color:var(--ink2)">${esc(n.message)}</p>
           <div class="notif-meta">${esc(n.date)}</div>
@@ -40,7 +39,7 @@
       { k: 'date', l: 'Date & Time' },
       { k: 'category', l: 'Category' },
       { k: 'title', l: 'Notification' },
-      { k: 'read', l: 'Status', f: v => `<span class="badge ${v ? 'muted' : 'info'}">${v ? 'Read' : 'Unread'}</span>` }
+      { k: 'read', l: 'Status', f: v => `<span class="read-state ${v ? '' : 'is-unread'}">${v ? 'Read' : 'Unread'}</span>` }
     ], filtered);
     if (refreshNavBadges) refreshNavBadges();
   }
