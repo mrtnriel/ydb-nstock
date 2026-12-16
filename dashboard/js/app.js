@@ -157,10 +157,15 @@
         s += `<circle cx="${cx(i)}" cy="${y(v)}" r="4.5" fill="#fff" stroke="${stroke}" stroke-width="2.5"><title>${esc(labels[i])}: ${esc(fmtTip(v))}</title></circle>`;
       });
     }
-    labels.forEach((l, i) => {
-      const last = i === labels.length - 1;
-      s += `<text x="${cx(i)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="${last ? '#1c1917' : '#57534e'}" font-weight="${last ? 700 : 500}">${esc(l)}</text>`;
-    });
+    if (labels.length > 7) {
+      s += `<text x="${L}" y="${H - 10}" text-anchor="start" font-size="11" fill="#57534e" font-weight="500">${esc(labels[0])}</text>`;
+      s += `<text x="${W - R}" y="${H - 10}" text-anchor="end" font-size="11" fill="#1c1917" font-weight="700">${esc(labels[labels.length - 1])}</text>`;
+    } else {
+      labels.forEach((l, i) => {
+        const last = i === labels.length - 1;
+        s += `<text x="${cx(i)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="${last ? '#1c1917' : '#57534e'}" font-weight="${last ? 700 : 500}">${esc(l)}</text>`;
+      });
+    }
     s += '</svg>';
     el.innerHTML = s;
   }

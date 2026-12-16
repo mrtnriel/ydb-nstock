@@ -667,6 +667,9 @@
       if (user.status !== 'Active') {
         return respond(403, { error: 'This account is inactive. Contact an administrator.' });
       }
+      if (body.portal === 'dashboard' && user.username.toLowerCase() === 'cashier') {
+        return respond(403, { error: 'Cashier accounts cannot sign in to the NStock dashboard. Please use the POS Terminal.' });
+      }
 
       const csrf = randomHex(24);
       setSession({ user_id: user.id, csrf_token: csrf });

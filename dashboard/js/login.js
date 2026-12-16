@@ -27,7 +27,7 @@
     try {
       await api('/api/auth/login', {
         method: 'POST',
-        body: { username: u.value.trim(), password: p.value }
+        body: { username: u.value.trim(), password: p.value, portal: 'dashboard' }
       });
       location.href = 'pages/dashboard.html';
     } catch (err) {
